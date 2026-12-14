@@ -41,20 +41,24 @@ const securityHeaders = [
     key: "Content-Security-Policy",
     value: [
       "default-src 'self'",
-      // Scripts: self + Next.js inline/eval + Meta Pixel loader + Typeform embed SDK (lp. quote page)
-      "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://connect.facebook.net https://embed.typeform.com",
-      // Frames: the Typeform form iframe on the lp. quote page
-      "frame-src 'self' https://form.typeform.com",
-      // Styles: self + inline (Tailwind) + Typeform widget stylesheet
-      "style-src 'self' 'unsafe-inline' https://embed.typeform.com",
+      // Scripts: self + Next.js inline/eval + Meta Pixel loader
+      // + Google reCAPTCHA v2 (www.google.com, www.gstatic.com) used by the LP
+      // and careers forms, + GTM / Google Ads / GA4 (lp. loads GTM, blog. and
+      // careers. load GA4 directly). Without these the browser blocks the
+      // CAPTCHA script, so LP forms cannot be submitted (verified 2026-12-05).
+      "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://connect.facebook.net https://www.google.com https://www.gstatic.com https://www.googletagmanager.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://ad.doubleclick.net",
+      // Frames: reCAPTCHA widget/challenge, GTM noscript, Google Ads tags
+      "frame-src 'self' https://www.google.com https://www.googletagmanager.com https://td.doubleclick.net",
+      // Styles: self + inline (Tailwind)
+      "style-src 'self' 'unsafe-inline'",
       // Images: self + the CDNs/hosts the Viking blog references.
       // lh3/*.googleusercontent.com: Google Drive-hosted post images
       // (~49 per page) — MUST be allowed or hero/inline images break.
-      "img-src 'self' data: https://images.pexels.com https://static.wixstatic.com https://www.viking-hvac.com https://blog.viking-hvac.com https://lp.viking-hvac.com https://lh3.googleusercontent.com https://*.googleusercontent.com https://drive.google.com https://www.facebook.com",
+      "img-src 'self' data: https://images.pexels.com https://static.wixstatic.com https://www.viking-hvac.com https://blog.viking-hvac.com https://lp.viking-hvac.com https://lh3.googleusercontent.com https://*.googleusercontent.com https://drive.google.com https://www.facebook.com https://www.google.com https://www.gstatic.com https://www.googletagmanager.com https://*.google-analytics.com https://googleads.g.doubleclick.net https://stats.g.doubleclick.net https://ad.doubleclick.net",
       // Fonts: self + Google Fonts (defense in depth if next/font emits them)
       "font-src 'self' https://fonts.gstatic.com https://fonts.googleapis.com",
       // Connect: self + Meta Pixel event beacons
-      "connect-src 'self' https://www.facebook.com https://connect.facebook.net",
+      "connect-src 'self' https://www.facebook.com https://connect.facebook.net https://www.google.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://stats.g.doubleclick.net https://*.googletagmanager.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://ad.doubleclick.net",
       // Object embeds: none
       "object-src 'none'",
       // Frame ancestors: none (same as X-Frame-Options DENY)

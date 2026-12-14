@@ -49,7 +49,11 @@ export function middleware(request: NextRequest) {
       return NextResponse.next();
     }
     // Strip-prefix rewrite: lp.viking-hvac.com/ac-repair → /lp/ac-repair internally.
-    return NextResponse.rewrite(new URL(`/lp${pathname}`, request.url));
+    // Clone nextUrl so the query string survives (new URL(path, base) drops it,
+    // and the quote results page reads its answers from the query).
+    const target = request.nextUrl.clone();
+    target.pathname = `/lp${pathname}`;
+    return NextResponse.rewrite(target);
   }
 
   // ── Default (blog.viking-hvac.com / www / apex) ────────────

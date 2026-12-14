@@ -80,3 +80,15 @@
     @apply inline-block border-2 border-brand-accent text-brand-accent font-semibold px-6 py-3 rounded-md hover:bg-brand-accent hover:text-white transition-colors;
   }
 }
+
+/* Quote quiz (lp.viking-hvac.com/quote): each question eases in. */
+.quiz-step {
+  animation: quiz-in 0.22s ease-out;
+}
+@keyframes quiz-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .quiz-step { animation: none; }
+}

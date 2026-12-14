@@ -4,7 +4,7 @@
  * Source: Mike (Viking) via Valerie, 2026-10-22. One approximate monthly
  * payment per system size on approved Synchrony credit. Mike's square-foot
  * ranges overlap, so each tier covers homes up to its range's top number —
- * the same cutoffs the Typeform endings use.
+ * the same cutoffs the old Typeform endings used.
  */
 export interface QuoteTier {
   /** Largest home (sq ft) this size covers. */
@@ -34,27 +34,17 @@ export function tierForTons(tons: string | undefined): QuoteTier | null {
   return QUOTE_TIERS.find((t) => t.tons === tons) ?? null;
 }
 
-/** Typeform "How do you heat and cool your home?" choice refs → URL category. */
+/** Quiz "How do you heat and cool your home?" choices → results-page label. */
 export const SYSTEM_CATEGORIES: Record<string, { slug: string; label: string }> = {
-  'sys-heat-pump': { slug: 'heat-pump-system', label: 'Electric heat pump system' },
-  'sys-gas-furnace-ac': { slug: 'gas-furnace-ac', label: 'Gas furnace and AC' },
-  'sys-gas-package': { slug: 'gas-package', label: 'Gas package unit' },
-  'sys-heat-pump-package': { slug: 'heat-pump-package', label: 'Electric heat pump package unit' },
+  'heat-pump-system': { slug: 'heat-pump-system', label: 'Electric heat pump system' },
+  'gas-furnace-ac': { slug: 'gas-furnace-ac', label: 'Gas furnace and AC' },
+  'gas-package': { slug: 'gas-package', label: 'Gas package unit' },
+  'heat-pump-package': { slug: 'heat-pump-package', label: 'Electric heat pump package unit' },
 };
 
 export function categoryLabel(slug: string | undefined): string | null {
   return Object.values(SYSTEM_CATEGORIES).find((c) => c.slug === slug)?.label ?? null;
 }
-
-/** Typeform home-size choice refs → tier tons ("not sure" / over 2,500 have none). */
-export const HOME_SIZE_TONS: Record<string, string> = {
-  'size-1000': '2',
-  'size-1250': '2.5',
-  'size-1500': '3',
-  'size-1750': '3.5',
-  'size-2000': '4',
-  'size-2500': '5',
-};
 
 /** Approved financing disclaimer (Viking-approved marketing email, July 2026). */
 export const FINANCING_DISCLAIMER =

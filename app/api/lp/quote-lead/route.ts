@@ -1,0 +1,199 @@
+import { randomUUID } from 'node:crypto';
+import { NextRequest, NextResponse } from 'next/server';
+import nodemailer from 'nodemailer';
+import {
+  NEEDS,
+  NEED_CHOICES,
+  SIZE_CHOICES,
+  SIZE_IDS,
+  SYSTEM_CHOICES,
+  SYSTEM_IDS,
+  labelFor,
+  priceTier,
+  type Need,
+} from '@/lib/quote-quiz';
+
+// Lead endpoint for the native quote quiz (lp.viking-hvac.com/quote).
+// Production leads email Viking's office; previews, local runs and ?test=1
+// submissions go to ASP only, so test runs never reach Viking.
+
+const VIKING_TO = ['info@viking-hvac.com', 'nikki@viking-hvac.com'];
+const TEST_TO = ['joel.keith@aspbranding.com'];
+
+const ATTRIBUTION_KEYS = [
+  'utm_source',
+  'utm_medium',
+  'utm_campaign',
+  'utm_term',
+  'utm_content',
+  'utm_id',
+  'fbclid',
+  'gclid',
+  'gbraid',
+  'wbraid',
+  'landing_url',
+  'referrer',
+];
+
+// ── Rate limiting (per serverless instance; same approach as careers) ──
+const rateLimit = new Map<string, { count: number; resetAt: number }>();
+// Production: 5 submissions per IP per 10 minutes. Previews and local runs
+// (which only ever email ASP) allow more so test walks can cover every path.
+const RATE_LIMIT_MAX = process.env.VERCEL_ENV === 'production' ? 5 : 200;
+const RATE_LIMIT_WINDOW = 10 * 60 * 1000;
+
+function isRateLimited(ip: string): boolean {
+  const now = Date.now();
+  const entry = rateLimit.get(ip);
+  if (!entry || now > entry.resetAt) {
+    rateLimit.set(ip, { count: 1, resetAt: now + RATE_LIMIT_WINDOW });
+    return false;
+  }
+  entry.count++;
+  return entry.count > RATE_LIMIT_MAX;
+}
+
+function str(v: unknown, max: number): string {
+  return typeof v === 'string' ? v.trim().slice(0, max) : '';
+}
+
+function esc(s: string): string {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function fail(error: string, status = 400) {
+  return NextResponse.json({ ok: false, error }, { status });
+}
+
+export async function POST(request: NextRequest) {
+  const ip =
+    request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || request.headers.get('x-real-ip') || 'unknown';
+  if (isRateLimited(ip)) {
+    return fail('Too many requests. Please call us instead.', 429);
+  }
+
+  let body: Record<string, unknown>;
+  try {
+    body = (await request.json()) as Record<string, unknown>;
+  } catch {
+    return fail('Bad request.');
+  }
+
+  const leadId = randomUUID();
+  const isProd = process.env.VERCEL_ENV === 'production';
+  const test = !isProd || body.test === true;
+
+  // Honeypot: bots fill the hidden field. Answer as if it worked, send nothing.
+  if (str(body.website, 200)) {
+    return NextResponse.json({ ok: true, leadId, test });
+  }
+
+  const need = str(body.need, 20) as Need;
+  if (!NEEDS.includes(need)) return fail('Please pick what you need help with.');
+  const system = need === 'new' ? str(body.system, 40) : '';
+  const size = need === 'new' ? str(body.size, 10) : '';
+  if (need === 'new' && (!SYSTEM_IDS.includes(system) || !SIZE_IDS.includes(size))) {
+    return fail('Please answer every question.');
+  }
+
+  const firstName = str(body.firstName, 60).replace(/[<>]/g, '');
+  let phone = str(body.phone, 30).replace(/\D/g, '');
+  if (phone.length === 11 && phone.startsWith('1')) phone = phone.slice(1);
+  const email = str(body.email, 120);
+  const zip = str(body.zip, 10);
+  if (!firstName) return fail('Please enter your first name.');
+  if (phone.length !== 10) return fail('Please enter a 10-digit phone number.');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return fail('Please enter a valid email.');
+  if (!/^\d{5}$/.test(zip)) return fail('Please enter a 5-digit ZIP code.');
+  if (body.consent !== true) return fail('Please accept the terms to continue.');
+  const consentText = str(body.consentText, 1000);
+
+  const attrIn = (body.attribution && typeof body.attribution === 'object' ? body.attribution : {}) as Record<string, unknown>;
+  const attribution: Record<string, string> = {};
+  for (const k of ATTRIBUTION_KEYS) {
+    const v = str(attrIn[k], k === 'landing_url' ? 1000 : 500);
+    if (v) attribution[k] = v;
+  }
+
+  const tier = priceTier(need, size);
+  const phoneFmt = `(${phone.slice(0, 3)}) ${phone.slice(3, 6)}-${phone.slice(6)}`;
+  const submittedAt = new Date().toISOString();
+
+  const rows: [string, string][] = [
+    ['Name', firstName],
+    ['Phone', phoneFmt],
+    ['Email', email],
+    ['ZIP', zip],
+    ['Needs', labelFor(NEED_CHOICES, need)],
+    ['Property', need === 'commercial' ? 'Commercial' : 'Residential'],
+  ];
+  if (need === 'new') {
+    rows.push(['Heats and cools with', labelFor(SYSTEM_CHOICES, system)]);
+    rows.push(['Home size', labelFor(SIZE_CHOICES, size)]);
+    rows.push([
+      'Shown on results page',
+      tier
+        ? `${tier.tons}-ton system, about $${tier.monthly}/month on approved credit`
+        : 'No price shown (custom quote, call to size)',
+    ]);
+  }
+  rows.push(['Consent', `${consentText || '(text missing)'} [accepted ${submittedAt}]`]);
+  for (const [k, v] of Object.entries(attribution)) rows.push([k, v]);
+  rows.push(['Lead ID', leadId]);
+  rows.push(['Submitted', submittedAt]);
+
+  const subject = `${test ? '[TEST] ' : ''}New Quote Funnel Lead — ${firstName}`;
+  const html = `
+    <div style="font-family: Arial, sans-serif; max-width: 640px; margin: 0 auto;">
+      <div style="background-color: #021735; padding: 18px 20px; color: #fff;">
+        <h1 style="margin: 0; font-size: 22px;">New Quote Funnel Lead</h1>
+        <p style="margin: 6px 0 0; font-size: 14px;">${test ? 'TEST SUBMISSION — not sent to Viking. ' : ''}From lp.viking-hvac.com/quote</p>
+      </div>
+      <div style="padding: 20px; background-color: #f7f8fa;">
+        <p style="margin: 0 0 14px; font-size: 16px;"><a href="tel:+1${phone}" style="color: #004281; font-weight: bold;">Call ${esc(firstName)}: ${phoneFmt}</a></p>
+        <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
+          ${rows
+            .map(
+              ([k, v]) => `<tr>
+            <td style="padding: 7px 10px; font-weight: bold; color: #374151; border-bottom: 1px solid #e5e7eb; width: 34%; vertical-align: top;">${esc(k)}</td>
+            <td style="padding: 7px 10px; color: #111827; border-bottom: 1px solid #e5e7eb; word-break: break-word;">${esc(v)}</td>
+          </tr>`
+            )
+            .join('')}
+        </table>
+      </div>
+    </div>`;
+  const text = rows.map(([k, v]) => `${k}: ${v}`).join('\n');
+
+  const to = test ? TEST_TO : VIKING_TO;
+
+  if (!process.env.SMTP_USER || !process.env.SMTP_PASS) {
+    if (test) {
+      // Local runs without SMTP: log instead of sending.
+      console.log(`[quote-lead] TEST lead (no SMTP configured), would send to ${to.join(', ')}\n${subject}\n${text}`);
+      return NextResponse.json({ ok: true, leadId, test, emailed: false });
+    }
+    console.error('[quote-lead] SMTP_USER or SMTP_PASS is not set');
+    return fail('We could not send your request. Please call us.', 500);
+  }
+
+  try {
+    const transporter = nodemailer.createTransport({
+      service: 'gmail',
+      auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
+    });
+    await transporter.sendMail({
+      from: `Viking HVAC Quote Funnel <${process.env.SMTP_USER}>`,
+      to: to.join(', '),
+      replyTo: email,
+      subject,
+      html,
+      text,
+    });
+  } catch (err) {
+    console.error('[quote-lead] send failed', err);
+    return fail('We could not send your request. Please call us.', 500);
+  }
+
+  return NextResponse.json({ ok: true, leadId, test, emailed: true });
+}

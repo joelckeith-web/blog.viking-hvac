@@ -2,7 +2,11 @@ import type { Metadata } from 'next';
 import { Poppins } from 'next/font/google';
 import { siteConfig } from '@/lib/site-config';
 import { QuoteResultsReveal } from '@/components/landing/QuoteResultsReveal';
-import { FINANCING_DISCLAIMER, categoryLabel, tierForTons } from '@/lib/quote-tiers';
+import { QuoteHeader } from '@/components/landing/quote/QuoteHeader';
+import { ResultsViewTracker } from '@/components/landing/quote/ResultsViewTracker';
+import { REVIEWS as GOOGLE_REVIEWS } from '@/components/landing/ads/reviews';
+import { FINANCING_DISCLAIMER, categoryLabel } from '@/lib/quote-tiers';
+import { NEEDS, priceTier, type Need } from '@/lib/quote-quiz';
 
 export const metadata: Metadata = {
   title: 'Your New System Estimate | Viking HVAC',
@@ -11,25 +15,12 @@ export const metadata: Metadata = {
 
 const poppins = Poppins({ subsets: ['latin'], weight: ['400', '600', '700', '800', '900'] });
 
-const REVIEW_COUNT = '480+';
+// Google review count: the live viking-hvac.com Trustindex widget showed
+// "Based on 510 reviews" (rating 4.9) on 2026-12-14.
+const REVIEW_COUNT = '500+';
 
-const REVIEWS = [
-  {
-    quote:
-      'Viking HVAC has been excellent for us this year. We lucked out by finding them, but glad we did. Very honest and fair and understanding. Owen is an excellent technician as well. Highly recommend.',
-    name: 'Marcellus Strauss',
-  },
-  {
-    quote:
-      'Owen and Logan were very courteous, kind, knowledgeable and efficient, and were thoughtful and compliant when asked to remove their shoes.',
-    name: 'Penny Thielke',
-  },
-  {
-    quote:
-      "I've been using Viking for a while now and they always take great care of me! I had the pleasure of meeting Scott today and he went above and beyond! Will definitely be requesting him in the future.",
-    name: 'Julia Klayman',
-  },
-];
+// Real Google reviews, word for word (components/landing/ads/reviews.ts).
+const REVIEWS = [GOOGLE_REVIEWS.latasha, GOOGLE_REVIEWS.paulR, GOOGLE_REVIEWS.abigail];
 
 const PROMISES = [
   { title: 'Family-owned since 2016', body: 'Owned and run by Nikki and Kelly Bridge, right here in the Valley. You talk to real people, not a call center.' },
@@ -45,40 +36,51 @@ function PhoneIcon() {
   );
 }
 
+// "Gas furnace and AC" → "gas furnace and AC" (keeps AC capitalized mid-sentence).
+function sentenceCase(label: string): string {
+  return label.charAt(0).toLowerCase() + label.slice(1);
+}
+
 export default async function QuoteResults({
   searchParams,
 }: {
-  searchParams: Promise<{ category?: string; size?: string }>;
+  searchParams: Promise<{ need?: string; category?: string; size?: string }>;
 }) {
-  const { category, size } = await searchParams;
-  const tier = tierForTons(size);
+  const { need: needParam, category, size } = await searchParams;
+  // Links without ?need= (older funnel) are new-system results.
+  const need: Need = NEEDS.includes(needParam as Need) ? (needParam as Need) : 'new';
+  const tier = priceTier(need, size);
   const system = categoryLabel(category);
+  const isNew = need === 'new';
 
   return (
     <div className={`${poppins.className} flex-1 bg-white text-[#152350]`}>
-      {/* Header */}
-      <header className="sticky top-0 z-30 h-16 flex items-center justify-between gap-4 px-4 sm:px-6 bg-[#021735] border-b border-white/10">
-        <img src="/lp/quote/viking-logo-white.png" alt={siteConfig.companyName} className="h-8 w-auto" />
-        <a
-          href={`tel:${siteConfig.phoneRaw}`}
-          className="inline-flex items-center gap-2 rounded-full bg-[#E1243B] hover:bg-[#B81C30] transition-colors px-5 h-11 text-sm sm:text-base font-extrabold text-white"
-        >
-          <PhoneIcon /> {siteConfig.phone}
-        </a>
-      </header>
+      <QuoteHeader />
+      <ResultsViewTracker need={need} size={size ?? ''} priced={!!tier} />
 
       {/* Credibility hero */}
       <section className="relative overflow-hidden bg-[#021735] text-white">
         <img src="/lp/quote/team-with-vans.jpg" alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover opacity-25" />
-        <span aria-hidden="true" className="absolute -top-10 -bottom-10 right-[14%] w-9 bg-[#EB2127] -skew-x-[18deg]" />
-        <span aria-hidden="true" className="absolute -top-10 -bottom-10 right-[calc(14%-48px)] w-9 bg-[#004281] -skew-x-[18deg]" />
+        <span aria-hidden="true" className="absolute -top-10 -bottom-10 right-[14%] hidden xl:block w-9 bg-[#EB2127] -skew-x-[18deg]" />
+        <span aria-hidden="true" className="absolute -top-10 -bottom-10 right-[calc(14%-48px)] hidden xl:block w-9 bg-[#004281] -skew-x-[18deg]" />
         <div className="relative max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-20">
           <h1 className="max-w-3xl text-4xl sm:text-5xl font-black leading-[1.15] mb-5">
-            Meet the team that will take care of your new system
+            {isNew ? 'Meet the team that will take care of your new system' : 'Meet the team that will take care of you'}
           </h1>
           <p className="max-w-2xl text-lg text-white/85 leading-relaxed mb-8">
-            Thanks, we&apos;ve got your info. A Viking specialist will call you shortly, and your estimate is just below.
+            {tier
+              ? 'Thanks, we’ve got your info. A Viking specialist will call you shortly, and your estimate is just below.'
+              : 'Thanks, we’ve got your info. A Viking specialist will call you shortly. Want to talk now? Give us a call.'}
           </p>
+          {!tier && (
+            <a
+              href={`tel:${siteConfig.phoneRaw}`}
+              data-cta="results-hero-call"
+              className="mb-8 inline-flex min-h-14 items-center gap-2 rounded-full bg-[#E1243B] px-7 text-lg font-black text-white shadow-[0_10px_24px_rgba(225,36,59,0.35)] transition-colors hover:bg-[#B81C30]"
+            >
+              <PhoneIcon /> Call Now · {siteConfig.phone}
+            </a>
+          )}
           <div className="flex flex-wrap gap-2 mb-8">
             {['Champion Authorized Dealer', 'Mitsubishi Diamond Contractor', siteConfig.license].map((chip) => (
               <span key={chip} className="rounded-full bg-white text-[#152350] text-sm font-semibold px-4 py-2 shadow-[0_4px_12px_rgba(0,0,0,0.3)]">
@@ -91,7 +93,9 @@ export default async function QuoteResults({
               [REVIEW_COUNT, 'Google reviews'],
               ['24/7', 'Emergency service'],
               ['2016', 'Family-owned since'],
-              ['10-yr', 'Labor warranty'],
+              // The labor warranty covers new installs, so other paths show cities served
+              // ("29+ Cities Served" on viking-hvac.com/contact-us/, 2026-12-14).
+              isNew ? ['10-yr', 'Labor warranty'] : ['29+', 'Cities served'],
             ].map(([n, label]) => (
               <div key={label}>
                 <div className="text-2xl sm:text-3xl font-black leading-tight">{n}</div>
@@ -132,7 +136,7 @@ export default async function QuoteResults({
               <figure key={r.name} className="rounded-2xl border border-[#DDE1E7] bg-[#F7F8FA] p-7">
                 <span className="text-[#F6B400] tracking-widest" aria-label="5 stars">★★★★★</span>
                 <blockquote className="mt-3 text-[15px] leading-relaxed">&ldquo;{r.quote}&rdquo;</blockquote>
-                <figcaption className="mt-4 text-sm font-extrabold">{r.name} · Google review</figcaption>
+                <figcaption className="mt-4 text-sm font-extrabold">{r.name} · Google review · {r.month}</figcaption>
               </figure>
             ))}
           </div>
@@ -160,18 +164,18 @@ export default async function QuoteResults({
       {/* Results */}
       <section className="bg-[#F7F8FA] px-4 sm:px-6 py-16 sm:py-20">
         <div className="max-w-5xl mx-auto">
-          <QuoteResultsReveal phone={siteConfig.phone} phoneRaw={siteConfig.phoneRaw}>
-            <p className="text-center text-sm font-extrabold text-[#EB2127] mb-2">YOUR NEW SYSTEM ESTIMATE</p>
+          <QuoteResultsReveal phone={siteConfig.phone} phoneRaw={siteConfig.phoneRaw} withOverlay={!!tier}>
+            {isNew && <p className="text-center text-sm font-extrabold text-[#EB2127] mb-2">YOUR NEW SYSTEM ESTIMATE</p>}
             {tier ? (
               <>
                 <h2 className="text-center text-3xl sm:text-5xl font-black leading-tight mb-10">
-                  {system ? `Your new ${system.toLowerCase()}` : 'For a home your size'}
+                  {system ? `Your new ${sentenceCase(system)}` : 'For a home your size'}
                 </h2>
                 <div className="grid overflow-hidden rounded-2xl border-2 border-[#E1243B] bg-white md:grid-cols-2">
                   <img src="/lp/quote/crane-lift-install.jpg" alt={`Viking crew installing a new AC system`} className="h-full min-h-64 w-full object-cover" />
                   <div className="p-8 sm:p-10">
                     <p className="text-sm font-extrabold text-[#EB2127]">RECOMMENDED SIZE</p>
-                    <h3 className="text-4xl font-black mb-1">{tier.tons}-ton {system ? system.toLowerCase() : 'system'}</h3>
+                    <h3 className="text-4xl font-black mb-1">{tier.tons}-ton {system ? sentenceCase(system) : 'system'}</h3>
                     <p className="mb-6">Sized for homes up to {tier.maxSqft.toLocaleString('en-US')} sq ft</p>
                     <div className="rounded-2xl bg-[#021735] text-white p-6 mb-6">
                       <div className="text-5xl font-black leading-none">
@@ -197,8 +201,14 @@ export default async function QuoteResults({
               </>
             ) : (
               <div className="rounded-2xl border-2 border-[#E1243B] bg-white p-10 text-center">
-                <h2 className="text-3xl font-black mb-3">Let&apos;s size your system together</h2>
-                <p className="mb-6">Call us and a Viking specialist will put together the right options for your home.</p>
+                <h2 className="text-3xl font-black mb-3">
+                  {isNew ? 'Let’s size your system together' : 'We’ve got your request'}
+                </h2>
+                <p className="mb-6">
+                  {isNew
+                    ? 'Call us and a Viking specialist will put together the right options for your home.'
+                    : 'A Viking specialist will call you shortly. Want to talk now? Give us a call.'}
+                </p>
                 <a href={`tel:${siteConfig.phoneRaw}`} className="inline-flex items-center gap-2 rounded-full bg-[#E1243B] px-8 h-14 text-lg font-black text-white">
                   <PhoneIcon /> Call Now · {siteConfig.phone}
                 </a>
