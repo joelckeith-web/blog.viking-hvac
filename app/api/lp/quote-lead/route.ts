@@ -2,8 +2,10 @@ import { randomUUID } from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import nodemailer from 'nodemailer';
 import {
+  BIZ_NEED_CHOICES,
   NEEDS,
   NEED_CHOICES,
+  PROPERTIES,
   SIZE_CHOICES,
   SIZE_IDS,
   SYSTEM_CHOICES,
@@ -11,7 +13,10 @@ import {
   labelFor,
   priceTier,
   type Need,
+  type Property,
 } from '@/lib/quote-quiz';
+import { CITY_OPTIONS } from '@/lib/quote-cities';
+import { DEFAULT_VARIANT, QUOTE_VARIANTS } from '@/lib/quote-config';
 
 // Lead endpoint for the native quote quiz (lp.viking-hvac.com/quote).
 // Production leads email Viking's office; previews, local runs and ?test=1
@@ -91,20 +96,31 @@ export async function POST(request: NextRequest) {
 
   const need = str(body.need, 20) as Need;
   if (!NEEDS.includes(need)) return fail('Please pick what you need help with.');
-  const system = need === 'new' ? str(body.system, 40) : '';
-  const size = need === 'new' ? str(body.size, 10) : '';
-  if (need === 'new' && (!SYSTEM_IDS.includes(system) || !SIZE_IDS.includes(size))) {
+  const propIn = str(body.property, 20) as Property;
+  const property: Property = need === 'commercial' ? 'commercial' : PROPERTIES.includes(propIn) ? propIn : 'residential';
+  const residentialNew = need === 'new' && property === 'residential';
+  const system = residentialNew ? str(body.system, 40) : '';
+  const size = residentialNew || (need === 'maintenance' && property === 'residential') ? str(body.size, 10) : '';
+  if (residentialNew && (!SYSTEM_IDS.includes(system) || !SIZE_IDS.includes(size))) {
     return fail('Please answer every question.');
   }
+  if (size && !SIZE_IDS.includes(size)) return fail('Please answer every question.');
+  const city = str(body.city, 40);
+  if (city && !CITY_OPTIONS.includes(city)) return fail('Please choose your city.');
+  const variant = QUOTE_VARIANTS[str(body.variant, 30)]?.id ?? DEFAULT_VARIANT.id;
 
-  const firstName = str(body.firstName, 60).replace(/[<>]/g, '');
+  const name = str(body.name, 100).replace(/[<>]/g, '').replace(/\s+/g, ' ');
+  const nameParts = name.split(' ').filter(Boolean);
+  const firstName = nameParts[0] ?? '';
+  const lastName = nameParts.slice(1).join(' ');
   let phone = str(body.phone, 30).replace(/\D/g, '');
   if (phone.length === 11 && phone.startsWith('1')) phone = phone.slice(1);
   const email = str(body.email, 120);
   const zip = str(body.zip, 10);
-  if (!firstName) return fail('Please enter your first name.');
+  if (nameParts.length < 2) return fail('Please enter your first and last name.');
   if (phone.length !== 10) return fail('Please enter a 10-digit phone number.');
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return fail('Please enter a valid email.');
+  // Email is optional; if given it must look like one.
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return fail('Please check your email, or leave it blank.');
   if (!/^\d{5}$/.test(zip)) return fail('Please enter a 5-digit ZIP code.');
   if (body.consent !== true) return fail('Please accept the terms to continue.');
   const consentText = str(body.consentText, 1000);
@@ -116,21 +132,30 @@ export async function POST(request: NextRequest) {
     if (v) attribution[k] = v;
   }
 
-  const tier = priceTier(need, size);
+  const tier = priceTier(need, size, property);
   const phoneFmt = `(${phone.slice(0, 3)}) ${phone.slice(3, 6)}-${phone.slice(6)}`;
   const submittedAt = new Date().toISOString();
 
+  const needLabel =
+    property === 'commercial' && need !== 'commercial' ? labelFor(BIZ_NEED_CHOICES, need) : labelFor(NEED_CHOICES, need);
   const rows: [string, string][] = [
-    ['Name', firstName],
+    ['Name', name],
+    ['First name', firstName],
+    ['Last name', lastName],
     ['Phone', phoneFmt],
-    ['Email', email],
+    ['Email', email || '(not given)'],
     ['ZIP', zip],
-    ['Needs', labelFor(NEED_CHOICES, need)],
-    ['Property', need === 'commercial' ? 'Commercial' : 'Residential'],
+    ['Needs', needLabel],
+    ['Property', property === 'commercial' ? 'Commercial' : 'Residential'],
   ];
-  if (need === 'new') {
-    rows.push(['Heats and cools with', labelFor(SYSTEM_CHOICES, system)]);
-    rows.push(['Home size', labelFor(SIZE_CHOICES, size)]);
+  if (residentialNew) rows.push(['Heats and cools with', labelFor(SYSTEM_CHOICES, system)]);
+  if (size) rows.push(['Home size', labelFor(SIZE_CHOICES, size)]);
+  if (city) rows.push(['City', city]);
+  if (need === 'maintenance' && property === 'residential') {
+    rows.push(['Shown on results page', 'Maintenance plan offer ($179.90 per unit)']);
+  }
+  rows.push(['Landing page (lp_variant)', variant]);
+  if (residentialNew) {
     rows.push([
       'Shown on results page',
       tier
@@ -143,7 +168,7 @@ export async function POST(request: NextRequest) {
   rows.push(['Lead ID', leadId]);
   rows.push(['Submitted', submittedAt]);
 
-  const subject = `${test ? '[TEST] ' : ''}New Quote Funnel Lead — ${firstName}`;
+  const subject = `${test ? '[TEST] ' : ''}New Quote Funnel Lead — ${name}`;
   const html = `
     <div style="font-family: Arial, sans-serif; max-width: 640px; margin: 0 auto;">
       <div style="background-color: #021735; padding: 18px 20px; color: #fff;">
@@ -151,7 +176,7 @@ export async function POST(request: NextRequest) {
         <p style="margin: 6px 0 0; font-size: 14px;">${test ? 'TEST SUBMISSION — not sent to Viking. ' : ''}From lp.viking-hvac.com/quote</p>
       </div>
       <div style="padding: 20px; background-color: #f7f8fa;">
-        <p style="margin: 0 0 14px; font-size: 16px;"><a href="tel:+1${phone}" style="color: #004281; font-weight: bold;">Call ${esc(firstName)}: ${phoneFmt}</a></p>
+        <p style="margin: 0 0 14px; font-size: 16px;"><a href="tel:+1${phone}" style="color: #004281; font-weight: bold;">Call ${esc(name)}: ${phoneFmt}</a></p>
         <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
           ${rows
             .map(
@@ -186,7 +211,7 @@ export async function POST(request: NextRequest) {
     await transporter.sendMail({
       from: `Viking HVAC Quote Funnel <${process.env.SMTP_USER}>`,
       to: to.join(', '),
-      replyTo: email,
+      ...(email ? { replyTo: email } : {}),
       subject,
       html,
       text,
