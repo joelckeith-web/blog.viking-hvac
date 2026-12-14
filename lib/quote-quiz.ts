@@ -76,7 +76,7 @@ export const SYSTEM_CHOICES: Choice<SystemId>[] = [
     id: 'heat-pump-package',
     label: SYSTEM_CATEGORIES['heat-pump-package'].label,
     image: '/lp/quote/systems/heat-pump-package.webp',
-    imageAlt: 'Trane packaged unit',
+    imageAlt: 'Day & Night packaged heat pump',
   },
   { id: 'not-sure', label: 'Not sure' },
 ];

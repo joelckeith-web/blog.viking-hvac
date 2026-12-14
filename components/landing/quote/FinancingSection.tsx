@@ -42,7 +42,7 @@ export function FinancingSection({ id = 'financing' }: { id?: string }) {
             <img src="/lp/quote/synchrony-white.png" alt="Synchrony" className="h-8 w-auto" />
           </div>
           <h3 className="text-2xl font-black">Finance through Synchrony</h3>
-          <p className="mt-2 text-[15px] leading-relaxed">Apply online, or call and we’ll walk you through your options.</p>
+          <p className="mt-2 text-[15px] leading-relaxed">Apply online, or call {siteConfig.phone}.</p>
           <div className="mt-6 grid gap-3">
             <a
               href={SYNCHRONY_APPLY_URL}

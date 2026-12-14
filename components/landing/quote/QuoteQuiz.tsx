@@ -276,7 +276,27 @@ function Field({
 
 const H2 = 'mb-5 text-2xl font-black leading-tight text-[#152350] outline-none sm:text-3xl';
 
-export function QuoteQuiz({ variant, hero }: { variant: QuoteVariant; hero: QuizHero }) {
+/**
+ * Step total for the counter, or null while the path can still change length
+ * (need not chosen yet; main-quiz maintenance before home-or-business).
+ */
+function fixedTotal(variant: QuoteVariant, a: Answers, sizePreset: boolean): number | null {
+  if (sizePreset) return stepsFor(variant, a, true).length;
+  if (!a.need) return null;
+  if (a.need === 'maintenance' && variant.kind === 'default' && !a.property) return null;
+  return stepsFor(variant, a, false).length;
+}
+
+export function QuoteQuiz({
+  variant,
+  hero,
+  newSystemFooter,
+}: {
+  variant: QuoteVariant;
+  hero: QuizHero;
+  /** Rendered under the quiz only while the answers are on the new-system path (size pages: financing). */
+  newSystemFooter?: React.ReactNode;
+}) {
   const router = useRouter();
   const [sizePreset, setSizePreset] = useState(variant.kind === 'size');
   const [answers, setAnswers] = useState<Answers>(() => initialAnswers(variant));
@@ -434,7 +454,8 @@ export function QuoteQuiz({ variant, hero }: { variant: QuoteVariant; hero: Quiz
 
       const params = new URLSearchParams({ need: answers.need ?? '' });
       if (answers.property) params.set('property', answers.property);
-      if (answers.system && answers.system !== 'not-sure') params.set('category', answers.system);
+      // "not-sure" is passed too, so results events report system=not-sure consistently.
+      if (answers.system) params.set('category', answers.system);
       if (answers.size) params.set('size', answers.size);
       if (answers.city) params.set('city', answers.city);
       params.set('v', variant.id);
@@ -449,6 +470,7 @@ export function QuoteQuiz({ variant, hero }: { variant: QuoteVariant; hero: Quiz
 
   const progress = Math.round(((stepIndex + 1) / steps.length) * 100);
   const firstStep = stepIndex === 0;
+  const total = fixedTotal(variant, answers, sizePreset);
 
   return (
     <div className="flex flex-1 flex-col">
@@ -488,7 +510,8 @@ export function QuoteQuiz({ variant, hero }: { variant: QuoteVariant; hero: Quiz
             <span />
           )}
           <span className="text-sm font-semibold text-[#4A5568]">
-            Step {stepIndex + 1} of {steps.length}
+            Step {stepIndex + 1}
+            {total !== null && ` of ${total}`}
           </span>
         </div>
 
@@ -681,6 +704,7 @@ export function QuoteQuiz({ variant, hero }: { variant: QuoteVariant; hero: Quiz
           )}
         </div>
       </div>
+      {newSystemFooter && (sizePreset || answers.need === 'new') ? newSystemFooter : null}
     </div>
   );
 }

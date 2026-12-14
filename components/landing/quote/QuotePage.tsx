@@ -22,7 +22,7 @@ export function heroFor(variant: QuoteVariant): QuizHero {
   if (variant.kind === 'commercial') {
     return {
       title: 'Heating and cooling for your business',
-      sub: 'Expert heating, cooling, and air quality services for residential and commercial clients. Tell us what you need.',
+      sub: 'Expert heating, cooling, and air quality service for commercial properties. Tell us what you need.',
     };
   }
   if (variant.kind === 'residential') {
@@ -36,8 +36,9 @@ export function QuotePage({ variant }: { variant: QuoteVariant }) {
     <section className={`${poppins.className} flex flex-1 flex-col bg-[#F4F6FA] text-[#152350]`}>
       <QuoteHeader />
       <ClickTracker />
-      <QuoteQuiz variant={variant} hero={heroFor(variant)} />
-      {variant.kind === 'size' && <FinancingSection />}
+      {/* Size pages: the financing band shows only while the visitor is on the new-system path. */}
+      <QuoteQuiz variant={variant} hero={heroFor(variant)} newSystemFooter={variant.kind === 'size' ? <FinancingSection /> : undefined} />
+
     </section>
   );
 }

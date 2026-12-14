@@ -68,11 +68,14 @@ const REVIEWS = [
 
 const FAMILY_CARD = { title: 'Family-owned since 2016', body: 'Owned and run by Nikki and Kelly Bridge, right here in the Valley.' };
 
-// New-system results: warranty (Valerie Saffel, 2026-10-22) + financing (approved disclaimer).
+// New-system results. The warranty already shows in the stat band (and the
+// estimate bullets) and financing has its own section, so neither repeats here.
+// "Free second opinion": viking-hvac.com/about-us/ ("your FREE second opinion
+// estimate, call our professionals at 480-689-5167", checked 2026-12-14).
 const NEW_SYSTEM_CARDS = [
   FAMILY_CARD,
-  { title: '10-year labor warranty', body: 'We offer a 10-year labor warranty, so the work is covered long after the install.' },
-  { title: 'Financing on approved credit', body: 'Spread the cost of a new system over time through our financing partner, Synchrony.' },
+  { title: 'Free second opinion', body: 'Already have a quote? Call us for a free second opinion estimate.' },
+  { title: '29+ cities served', body: 'We serve 29+ cities across the Valley from our Chandler office.' },
 ];
 
 // Repair, maintenance and commercial results (viking-hvac.com /about-us/ and /contact-us/).
@@ -154,8 +157,11 @@ export default async function QuoteResults({ searchParams }: { searchParams: Pro
       <span aria-hidden="true" className="absolute -top-10 -bottom-10 right-[14%] hidden xl:block w-9 bg-[#EB2127] -skew-x-[18deg]" />
       <span aria-hidden="true" className="absolute -top-10 -bottom-10 right-[calc(14%-48px)] hidden xl:block w-9 bg-[#004281] -skew-x-[18deg]" />
       <div className="relative max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-20">
-        {estimate ? (
-          <h2 className="max-w-3xl text-4xl sm:text-5xl font-black leading-[1.15] mb-8">Meet the team that will take care of your new system</h2>
+        {estimate || isMaintenanceRes ? (
+          // The estimate / plan above already carries the page's h1 and thanks line.
+          <h2 className="max-w-3xl text-4xl sm:text-5xl font-black leading-[1.15] mb-8">
+            {estimate ? 'Meet the team that will take care of your new system' : 'Meet the team that will take care of you'}
+          </h2>
         ) : (
           <>
             <h1 className="max-w-3xl text-4xl sm:text-5xl font-black leading-[1.15] mb-5">
@@ -217,7 +223,7 @@ export default async function QuoteResults({ searchParams }: { searchParams: Pro
               {SHOW_OFFICE_CALLBACK_NOTE && <p className="-mt-5 mb-8 text-center text-lg font-bold">{OFFICE_CALLBACK_NOTE}</p>}
 
               {estimate.options.length === 3 ? (
-                <div className="grid gap-5 md:grid-cols-3">
+                <div id="estimate-card" className="grid gap-5 md:grid-cols-3">
                   {estimate.options.map((o) => (
                     <div key={o.level} className={`flex flex-col overflow-hidden rounded-2xl border-2 bg-white ${o.level === 'better' ? 'border-[#E1243B]' : 'border-[#DDE1E7]'}`}>
                       {o.image && <img src={o.image} alt={[o.brand, o.model].filter(Boolean).join(' ')} className="aspect-[4/3] w-full bg-[#F2F4F7] object-cover" />}
@@ -235,7 +241,7 @@ export default async function QuoteResults({ searchParams }: { searchParams: Pro
                   ))}
                 </div>
               ) : (
-                <div className="grid overflow-hidden rounded-2xl border-2 border-[#E1243B] bg-white md:grid-cols-2">
+                <div id="estimate-card" className="grid overflow-hidden rounded-2xl border-2 border-[#E1243B] bg-white md:grid-cols-2">
                   {/* Phones: the price comes first, the photo after it. */}
                   <img src="/lp/quote/crane-lift-install.jpg" alt="Viking crew installing a new AC system" className="order-last h-56 w-full object-cover md:order-first md:h-full md:min-h-64" />
                   <div className="p-7 sm:p-10">
@@ -266,9 +272,11 @@ export default async function QuoteResults({ searchParams }: { searchParams: Pro
         </>
       )}
 
+      {/* Home maintenance: the plan comes first, like the estimate on the priced path. */}
+      {isMaintenanceRes && <MaintenancePlan />}
+
       {credibility}
 
-      {isMaintenanceRes && <MaintenancePlan />}
       {!estimate && isNewRes && <FinancingSection />}
 
       {/* Why Viking */}

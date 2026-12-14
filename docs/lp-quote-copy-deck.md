@@ -79,6 +79,44 @@ system-type choices, results order). Sources added for v2:
     (its file name says gas-electric; Trane uses it for the heat pump package page).
   - synchrony-white.png — Synchrony logo, copied from the QC Mechanical site build (qc-mechanical-site/public/img).
 
+### v2 fix round (2026-12-14, AIM review + coordinator screenshot review)
+
+Full visitor copy, page by page: ASP-Codex/viking-native-quiz-2026-12-14/quiz-v2-visible-copy.md.
+New sources:
+- **[S14] Viking TRUTH doc** (1Bh6kxKs0rajXhzgsLBMEHgnzW_0sqbGWDLopwbptZwg; approved PM brochure, Nikki/Mary Ann
+  Oct 2026; exported at evidence/truth-maintenance-excerpts.md): "Service Plus Maintenance Agreement, $179.90 per
+  unit per year; summer 40-point tune-up with basic outdoor coil cleaning … + winter 40-point tune-up; 15% discount
+  on repairs; priority scheduling; no overtime charges; … maintenance reminders; … Filters and belts not included."
+- **[S15] viking-hvac.com/about-us/** (checked 2026-12-14): "your FREE second opinion estimate, call our
+  professionals at 480-689-5167".
+- **[S16] Day & Night PHB4 packaged heat pump** product image, dayandnightcomfort.com/en/us/products/spp
+  (alt "PHB4"): https://www.dayandnightcomfort.com/en/us/products/media_1bba686decfbc31282ab2dfa680c202abbc814f11.png
+  → public/lp/quote/systems/heat-pump-package.webp (replaces the near-identical Trane image). Viking is a Day &
+  Night dealer per [S7].
+
+| Change | Before → after | Source |
+|---|---|---|
+| Heat pump package photo | Trane packaged unit → Day & Night PHB4 packaged heat pump (alt "Day & Night packaged heat pump") | [S16] |
+| Call prompt timing | 8 s after estimate in view → only after scrolling, while the estimate card sits fully above the prompt; hides if the card scrolls back under it | coordinator |
+| Home maintenance results | plan block after the team section → plan block first (eyebrow, H1, intro, card), then team section (H2) | coordinator |
+| Plan eyebrow | MAINTENANCE PLAN → SERVICE PLUS MAINTENANCE AGREEMENT | [S14] |
+| Plan H1 | (Cody headline) Have your cooling and heating system’s maintenance covered all year for only $179.90 | Cody Doll 2026-11-24 [S10] |
+| Plan price | $179.90 per unit → $179.90 per unit, per year | [S14] |
+| Plan list | email body + "How it works" removed → What the plan includes: Summer 40-point tune-up with basic outdoor coil cleaning · Winter 40-point tune-up · 15% discount on repairs · Priority scheduling · No overtime charges · Maintenance reminders | [S14] |
+| Plan fine print | → Filters and belts not included. Repairs not included. Each unit is priced separately. | [S14]; Stroll ad [S10]; Dec email [S9] |
+| Financing card line | Apply online, or call and we’ll walk you through your options. → Apply online, or call (480) 689-5167. | coordinator |
+| Commercial LP sub | Expert heating, cooling, and air quality services for residential and commercial clients. Tell us what you need. → Expert heating, cooling, and air quality service for commercial properties. Tell us what you need. | coordinator; [S13] |
+| Step counter | "Step n of m" where m could change mid-flow → "Step n", plus "of m" once the path length is fixed | coordinator |
+| New-system cards | Family-owned · 10-year labor warranty · Financing on approved credit → Family-owned · Free second opinion — Already have a quote? Call us for a free second opinion estimate. · 29+ cities served — We serve 29+ cities across the Valley from our Chandler office. (warranty now: stat + one estimate bullet on the priced path; stat only on unpriced) | [S15]; /contact-us/ [S1] |
+| Size pages | financing band always below the quiz → only while the answers are on the new-system path | coordinator |
+| Tracking | "Not sure" system sent as category=not-sure to results, so results events carry system=not-sure | coordinator |
+
+**Synchrony apply link check (2026-12-14 16:34 ET):** https://www.synchrony.com/mmc/S6230864807 returned
+**HTTP 403 "Access Denied"** (Akamai edge error page) to the headless browser (evidence/synchrony-apply.png). That is
+Synchrony's bot protection answering an automated browser, so it does not show whether the link works for people.
+UNVERIFIED — open the link in a normal browser to confirm the Viking application loads. It is the same link the
+"Apply Today!" buttons use on viking-hvac.com/financing/.
+
 ### Quiz flows (v2)
 
 | Path | Steps |
@@ -117,7 +155,7 @@ system-type choices, results order). Sources added for v2:
 |---|---|---|
 | `/quote` | Get your free HVAC quote · A few quick taps. Replacing your system? See an estimated monthly payment. | unchanged |
 | `/quote/residential` | Get your free HVAC quote · Replacing your home’s system? See an estimated monthly payment in a few quick taps. | [NEW]; monthly estimate [S2] |
-| `/quote/commercial` | Heating and cooling for your business · Expert heating, cooling, and air quality services for residential and commercial clients. Tell us what you need. | [S13] |
+| `/quote/commercial` | Heating and cooling for your business · Expert heating, cooling, and air quality service for commercial properties. Tell us what you need. (fix round) | [S13] |
 | `/quote/{n}-ton` | A new {n}-ton system for about ${monthly}/month · On approved credit through Synchrony. Typical for homes {range}. Two quick questions to see your estimate. (2-ton $120, 2.5 $122, 3 $126, 3.5 $138, 4 $141, 5 $147; ranges = size buckets) | [S2], [S3] |
 | Titles | Free HVAC Quote \| Viking HVAC · New {n}-Ton System Estimate \| Viking HVAC · Commercial HVAC Quote \| Viking HVAC | [NEW] |
 
@@ -128,14 +166,15 @@ All landing pages are noindex.
 | Element | Copy | Source |
 |---|---|---|
 | Priced path order | Estimate first (no popup), then financing, then team/credibility, cards, reviews, photos | Joel |
+| Home maintenance order (fix round) | Plan first, then team/credibility, cards, reviews, photos | coordinator |
 | Priced intro | YOUR NEW SYSTEM ESTIMATE · Your new {system} / Your estimate for a home your size · Thanks, we’ve got your info. A Viking specialist will call you shortly. | existing [S4] |
 | Monthly hero | About · ${monthly}/month · on approved credit through Synchrony (big number) | [S2], [S3] |
 | Full price | "${price} installed system price" — renders only when lib/quote-options.ts has a totalPrice | data pending |
 | Good/better/best | GOOD · BETTER · BEST cards (photo, {tons}-ton {brand model}, efficiency, monthly, price, Call Now) — render only when a size has exactly 3 options in lib/quote-options.ts; today none, so the single estimate shows | data pending (Mike) |
-| Callout (after 8 s on screen or scrolling past; dismissible) | Let’s confirm this estimate fits your home · We’ll confirm the right size for your home and go over your options. · Call Now · (480) 689-5167 | Joel; body = Typeform ending wording [S4] |
+| Callout (SUPERSEDED by fix round: shows only once the card is out of its way) | Let’s confirm this estimate fits your home · We’ll confirm the right size for your home and go over your options. · Call Now · (480) 689-5167 | Joel; body = Typeform ending wording [S4] |
 | Old overlay | Removed | Joel |
-| Financing band (priced, new-system no-price, and size LPs) | FINANCING AVAILABLE ON APPROVED CREDIT · A new system, on a budget that works · Spread the cost of a new system over time through our financing partner, Synchrony. · 4 bullets · Finance through Synchrony · Apply online, or call and we’ll walk you through your options. · Apply with Synchrony · Call (480) 689-5167 · See financing details · FINANCING_DISCLAIMER | [S11]; [S3]; "walk you through your options" = [S9] phrasing; H2 [NEW] (QC section model) |
-| Home maintenance results | MAINTENANCE PLAN · $179.90 · per unit · Have your cooling and heating system’s maintenance covered all year for only $179.90 · Call (480) 689-5167 · body + How it works (3 items) · fine print "One year of maintenance on your home’s cooling and heating system, including bi-annual checks and tune-ups with basic coil cleaning. Repairs not included. Each unit is priced separately." | [S9], [S10] |
+| Financing band (priced, new-system no-price; size LPs on the new-system path only) | FINANCING AVAILABLE ON APPROVED CREDIT · A new system, on a budget that works · Spread the cost of a new system over time through our financing partner, Synchrony. · 4 bullets · Finance through Synchrony · Apply online, or call (480) 689-5167. · Apply with Synchrony · Call (480) 689-5167 · See financing details · FINANCING_DISCLAIMER | [S11]; [S3]; "walk you through your options" = [S9] phrasing; H2 [NEW] (QC section model) |
+| Home maintenance results (SUPERSEDED by fix round; see the table above and quiz-v2-visible-copy.md) | MAINTENANCE PLAN · $179.90 · per unit · Have your cooling and heating system’s maintenance covered all year for only $179.90 · Call (480) 689-5167 · body + How it works (3 items) · fine print "One year of maintenance on your home’s cooling and heating system, including bi-annual checks and tune-ups with basic coil cleaning. Repairs not included. Each unit is priced separately." | [S9], [S10] |
 | Checkout slot | `MaintenanceCheckoutSlot` in components/landing/quote/MaintenancePlan.tsx; hidden (`MAINTENANCE_CHECKOUT_ENABLED = false`); no payment built | Joel |
 | Office note | "Our office will reach out in a few moments." — built, OFF (`SHOW_OFFICE_CALLBACK_NOTE = false` in lib/quote-config.ts) | **pending Viking sign-off** that they call within ~60 s |
 

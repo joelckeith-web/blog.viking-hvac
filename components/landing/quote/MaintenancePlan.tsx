@@ -3,23 +3,21 @@ import { MAINTENANCE_CHECKOUT_ENABLED } from '@/lib/quote-config';
 import { PhoneIcon } from './QuoteHeader';
 
 /*
- * Maintenance plan offer for residential maintenance leads.
- * Wording sources (docs/lp-quote-copy-deck.md):
- * - headline: Cody's Jan 2027 Stroll offer (thread 1a17ec5bdf3fe00a, 11/24)
- * - "$179.90 per unit", body and "How it works": Viking Dec 2026 maintenance email (dec_pma_text.md)
- * - fine print: Jan 2027 Stroll ad maintenance-plan line, plus "Each unit is priced separately." from the email
+ * Maintenance plan offer for residential maintenance leads (top of the results page).
+ * Sources (docs/lp-quote-copy-deck.md):
+ * - headline: Cody Doll, 2026-11-24 (thread 1a17ec5bdf3fe00a)
+ * - plan name, $179.90 per unit per year, benefits, "Filters and belts not included.":
+ *   Viking TRUTH doc, approved PM brochure (Nikki/Mary Ann, Oct 2026)
+ * - "Repairs not included.": Jan 2027 Stroll ad fine print; "Each unit is priced separately.": Dec 2026 email
  */
 
-const HOW_IT_WORKS = [
-  {
-    title: 'Check-ups twice a year.',
-    body: 'Our techs check and tune up your system before the heat and before the cold, so small problems get caught early.',
-  },
-  { title: 'Priority scheduling.', body: 'Plan members get priority scheduling for in-season service calls.' },
-  {
-    title: 'Savings on repairs.',
-    body: 'Members get a discount on repair work, and we send reminders so you never have to remember to book.',
-  },
+const BENEFITS = [
+  'Summer 40-point tune-up with basic outdoor coil cleaning',
+  'Winter 40-point tune-up',
+  '15% discount on repairs',
+  'Priority scheduling',
+  'No overtime charges',
+  'Maintenance reminders',
 ];
 
 /**
@@ -28,21 +26,25 @@ const HOW_IT_WORKS = [
  */
 function MaintenanceCheckoutSlot() {
   if (!MAINTENANCE_CHECKOUT_ENABLED) return null;
-  return null; // TODO(checkout): render the "Buy the plan online" button here once checkout exists.
+  // TODO(checkout): render the "Buy the plan online" button here once checkout exists.
+  return null;
 }
 
 export function MaintenancePlan() {
   return (
-    <section id="maintenance-plan" className="bg-[#F7F8FA] px-4 py-16 sm:px-6 sm:py-20">
-      <div className="mx-auto max-w-5xl overflow-hidden rounded-2xl border-2 border-[#E1243B] bg-white">
-        <div className="grid md:grid-cols-[1fr_1.1fr]">
+    <section id="maintenance-plan" className="bg-[#F7F8FA] px-4 pb-14 pt-10 sm:px-6 sm:pb-20 sm:pt-14">
+      <div className="mx-auto max-w-5xl">
+        <p className="mb-2 text-center text-sm font-extrabold text-[#EB2127]">SERVICE PLUS MAINTENANCE AGREEMENT</p>
+        <h1 className="mx-auto mb-3 max-w-3xl text-center text-3xl font-black leading-tight sm:text-5xl">
+          Have your cooling and heating system’s maintenance covered all year for only $179.90
+        </h1>
+        <p className="mx-auto mb-8 max-w-2xl text-center text-[17px]">
+          Thanks, we’ve got your info and will be in touch. Want to talk now? Give us a call.
+        </p>
+        <div id="plan-card" className="grid overflow-hidden rounded-2xl border-2 border-[#E1243B] bg-white md:grid-cols-[1fr_1.15fr]">
           <div className="bg-[#021735] p-8 text-white sm:p-10">
-            <p className="text-sm font-extrabold tracking-wide text-[#FF8A8E]">MAINTENANCE PLAN</p>
-            <div className="mt-3 text-6xl font-black leading-none sm:text-7xl">$179.90</div>
-            <p className="mt-2 text-lg font-bold">per unit</p>
-            <p className="mt-6 text-xl font-black leading-snug">
-              Have your cooling and heating system’s maintenance covered all year for only $179.90
-            </p>
+            <div className="text-6xl font-black leading-none sm:text-7xl">$179.90</div>
+            <p className="mt-2 text-lg font-bold">per unit, per year</p>
             <a
               href={`tel:${siteConfig.phoneRaw}`}
               data-cta="maintenance-plan"
@@ -53,22 +55,17 @@ export function MaintenancePlan() {
             <MaintenanceCheckoutSlot />
           </div>
           <div className="p-8 sm:p-10">
-            <p className="text-[17px] leading-relaxed">
-              Our maintenance plan covers seasonal check-ups, priority scheduling and a discount on repairs, so small issues get caught before they turn into big ones.
-            </p>
-            <h3 className="mt-6 text-xl font-black">How it works</h3>
-            <ul className="mt-3 grid gap-4">
-              {HOW_IT_WORKS.map((h) => (
-                <li key={h.title} className="flex gap-3">
+            <h2 className="text-xl font-black">What the plan includes</h2>
+            <ul className="mt-4 grid gap-3">
+              {BENEFITS.map((b) => (
+                <li key={b} className="flex gap-3 text-[16px]">
                   <span aria-hidden="true" className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#FDE3E5] text-sm font-black text-[#E1243B]">✓</span>
-                  <span className="text-[15px] leading-relaxed">
-                    <b>{h.title}</b> {h.body}
-                  </span>
+                  {b}
                 </li>
               ))}
             </ul>
             <p className="mt-6 text-xs leading-relaxed text-[#5A6478]">
-              One year of maintenance on your home’s cooling and heating system, including bi-annual checks and tune-ups with basic coil cleaning. Repairs not included. Each unit is priced separately.
+              Filters and belts not included. Repairs not included. Each unit is priced separately.
             </p>
           </div>
         </div>
