@@ -59,15 +59,15 @@ const FAMILY_CARD = { title: 'Family-owned since 2016', body: 'Owned and run by 
 // New-system results: warranty (Valerie Saffel, 2026-10-22) + financing (approved disclaimer).
 const NEW_SYSTEM_CARDS = [
   FAMILY_CARD,
-  { title: '10-year labor warranty', body: 'Comes with a 10-year labor warranty, so the work is covered long after the install.' },
+  { title: '10-year labor warranty', body: 'Viking offers a 10-year labor warranty, so the work is covered long after the install.' },
   { title: 'Financing on approved credit', body: 'Spread the cost of a new system over time through our financing partner, Synchrony.' },
 ];
 
 // Repair, maintenance and commercial results (viking-hvac.com /about-us/ and /contact-us/).
 const SERVICE_CARDS = [
   FAMILY_CARD,
-  { title: '24/7 emergency service', body: 'Emergency service is available 24/7.' },
-  { title: '29+ cities served', body: 'From our shop in Chandler to 29+ cities across the Valley.' },
+  { title: '24/7 emergency service', body: 'AC out at night or on a weekend? Call us any time.' },
+  { title: '29+ cities served', body: 'We serve 29+ cities across the Valley from our Chandler office.' },
 ];
 
 const CHIPS = [
@@ -101,7 +101,7 @@ export default async function QuoteResults({
   const system = categoryLabel(category);
   const isNew = need === 'new';
   const cards = isNew ? NEW_SYSTEM_CARDS : SERVICE_CARDS;
-  const thanks = 'Thanks, we’ve got your info and will be in touch soon. Want to talk now? Give us a call.';
+  const thanks = 'Thanks, we’ve got your info and will be in touch. Want to talk now? Give us a call.';
 
   return (
     <div className={`${poppins.className} flex-1 bg-white text-[#152350]`}>
@@ -226,7 +226,7 @@ export default async function QuoteResults({
                 <div className="grid overflow-hidden rounded-2xl border-2 border-[#E1243B] bg-white md:grid-cols-2">
                   <img src="/lp/quote/crane-lift-install.jpg" alt={`Viking crew installing a new AC system`} className="h-full min-h-64 w-full object-cover" />
                   <div className="p-8 sm:p-10">
-                    <p className="text-sm font-extrabold text-[#EB2127]">RECOMMENDED SIZE</p>
+                    <p className="text-sm font-extrabold text-[#EB2127]">TYPICAL SIZE FOR HOMES YOUR SIZE</p>
                     <h3 className="text-4xl font-black mb-1">{tier.tons}-ton {system ? sentenceCase(system) : 'system'}</h3>
                     <p className="mb-6">Sized for homes up to {tier.maxSqft.toLocaleString('en-US')} sq ft</p>
                     <div className="rounded-2xl bg-[#021735] text-white p-6 mb-6">
@@ -238,7 +238,7 @@ export default async function QuoteResults({
                       <p className="mt-2 text-sm text-white/85">on approved credit through Synchrony</p>
                     </div>
                     <ul className="space-y-2 text-[15px] mb-6">
-                      {['Installed by our certified technicians', '10-year labor warranty', 'We confirm the right size before anything is ordered'].map((li) => (
+                      {['Installed by our certified technicians', '10-year labor warranty', 'We confirm the right size before you commit'].map((li) => (
                         <li key={li} className="flex gap-3">
                           <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#FDE3E5] text-[#E1243B] text-sm font-black" aria-hidden="true">✓</span>
                           {li}
@@ -260,7 +260,7 @@ export default async function QuoteResults({
                 <p className="mb-6">
                   {isNew
                     ? 'Call us and a Viking specialist will go over the right options for your home.'
-                    : thanks}
+                    : 'If it can’t wait, call us any time.'}
                 </p>
                 <a href={`tel:${siteConfig.phoneRaw}`} className="inline-flex items-center gap-2 rounded-full bg-[#E1243B] px-8 h-14 text-lg font-black text-white">
                   <PhoneIcon /> Call Now · {siteConfig.phone}

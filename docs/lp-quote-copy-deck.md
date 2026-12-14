@@ -114,29 +114,29 @@ Existing design from `lp-typeform-quote`; changes in this build are marked **cha
 | H1 (new system) | Meet the team that will take care of your new system | existing |
 | H1 (repair / maintenance / commercial) — **changed** | Meet the team that will take care of you | [NEW] |
 | Sub (with price) | Thanks, we’ve got your info. A Viking specialist will call you shortly, and your estimate is just below. | existing (Typeform ending wording "A Viking specialist will call you shortly" [S4]) |
-| Sub (no price: over 2,500 / not sure / repair / maintenance / commercial) — **changed** | Thanks, we’ve got your info and will be in touch soon. Want to talk now? Give us a call. | Typeform ending "Thanks! We've got your info and will be in touch." [S4] + [NEW]. "Call you shortly" stays only on the priced path. |
+| Sub (no price: over 2,500 / not sure / repair / maintenance / commercial) — **changed** | Thanks, we’ve got your info and will be in touch. Want to talk now? Give us a call. | Typeform ending "Thanks! We've got your info and will be in touch." [S4] + [NEW]. "Call you shortly" stays only on the priced path. |
 | Hero button (no price only) — **changed** | Call Now · (480) 689-5167 | [S5] |
 | Chips — **changed** | Champion Authorized Dealer · Mitsubishi Diamond Contractor & Trane Dealer · Day & Night Dealer · AZ ROC #316534 | /contact-us/ [S1]; [S7]; [S5] |
 | Stat band (new system) | 500+ Google reviews (**changed** from 480+) · 24/7 Emergency service · 2016 Family-owned since · 10-yr Labor warranty | [S1] / [S1] / [S1] / [S8] |
 | Stat band, 4th stat on repair / maintenance / commercial — **changed** | 29+ Cities served | "29+ Cities Served" on /contact-us/ [S1] |
 | Card (all paths) — **changed** | Family-owned since 2016 — Owned and run by Nikki and Kelly Bridge, right here in the Valley. | 2016 [S1]; owners [S5] (Nikki Bridge and Kelly Dean Bridge are the LLC members on the ROC record) |
-| Card (new system only) — **changed** | 10-year labor warranty — Comes with a 10-year labor warranty, so the work is covered long after the install. | [S8] |
+| Card (new system only) — **changed** | 10-year labor warranty — Viking offers a 10-year labor warranty, so the work is covered long after the install. | [S8] |
 | Card (new system only) | Financing on approved credit — Spread the cost of a new system over time through our financing partner, Synchrony. | [S3] |
-| Card (repair / maintenance / commercial) — **changed** | 24/7 emergency service — Emergency service is available 24/7. | /about-us/ "24/7 emergency service" [S1] |
-| Card (repair / maintenance / commercial) — **changed** | 29+ cities served — From our shop in Chandler to 29+ cities across the Valley. | /contact-us/ "29+ Cities Served" [S1]; Chandler address [S5] |
+| Card (repair / maintenance / commercial) — **changed** | 24/7 emergency service — AC out at night or on a weekend? Call us any time. | /about-us/ "24/7 emergency service" [S1] |
+| Card (repair / maintenance / commercial) — **changed** | 29+ cities served — We serve 29+ cities across the Valley from our Chandler office. | /contact-us/ "29+ Cities Served" [S1]; Chandler address [S5] |
 | Reviews H2 — **changed** | Residential paths: What Valley homeowners say · commercial: What our customers say | existing / [NEW] |
 | Reviews line | 4.9 stars · 500+ Google reviews | [S1] |
 | Reviews — **changed** | Latasha S. · T.J. A. · Davina — each "Google review · Dec 2026", word for word | [S6] |
 | Contact card — **changed** | Viking Heating and Air Conditioning · 3225 N Arizona Ave, Suite C-12, Chandler, AZ 85225 · 24/7 emergency service · AZ ROC #316534 | [S5]; [S1] |
 | Estimate eyebrow | YOUR NEW SYSTEM ESTIMATE (new system only) | existing |
 | Estimate H2 | Your new {system type} / For a home your size (**changed**: keeps "AC" capitalized; was "gas furnace and ac") | existing |
-| Estimate card — **changed** | RECOMMENDED SIZE · {2–5}-ton {system} · Sized for homes up to {N} sq ft · About / ${monthly} a month / on approved credit through Synchrony (reads "About $126 a month on approved credit through Synchrony") | [S2], [S3] |
-| Estimate bullets — **changed** | Installed by our certified technicians · 10-year labor warranty · We confirm the right size before anything is ordered | /install/ "Our certified technicians install your new HVAC system" [S1] · [S8] · /install/ Manual J + "Free written estimate before any commitment." and /residential/hvac-installation/ "Manual J load calculation as part of every installation quote" [S1] |
+| Estimate card — **changed** | TYPICAL SIZE FOR HOMES YOUR SIZE · {2–5}-ton {system} · Sized for homes up to {N} sq ft · About / ${monthly} a month / on approved credit through Synchrony (reads "About $126 a month on approved credit through Synchrony") | [S2], [S3] |
+| Estimate bullets — **changed** | Installed by our certified technicians · 10-year labor warranty · We confirm the right size before you commit | /install/ "Our certified technicians install your new HVAC system" [S1] · [S8] · /install/ Manual J + "Free written estimate before any commitment." and /residential/hvac-installation/ "Manual J load calculation as part of every installation quote" [S1] |
 | Estimate button | Call Now · (480) 689-5167 | [S5] |
 | Disclaimer (verbatim) | Approximate monthly payments shown for illustration, on approved credit through our financing partner (Synchrony). Your actual payment depends on the system you choose, loan term, and credit approval. | [S3] |
 | Overlay (price paths only) — **changed** | YOUR ESTIMATE IS READY · Talk to a Viking specialist now · We’ll confirm the right size for your home and go over your options. · Call Now · (480) 689-5167 · See my estimate first | body from the Typeform ending "…to confirm the right size for your home and go over your options." [S4] |
 | No-price card (new system, over 2,500 / not sure) — **changed** | Let’s size your system together · Call us and a Viking specialist will go over the right options for your home. | existing heading; body follows [S4] wording |
-| No-price card (repair / maintenance / commercial) — **changed** | We’ve got your request · Thanks, we’ve got your info and will be in touch soon. Want to talk now? Give us a call. | [S4] + [NEW] |
+| No-price card (repair / maintenance / commercial) — **changed** | We’ve got your request · If it can’t wait, call us any time. | [S4] + [NEW] |
 
 ## Lead email (internal)
 
