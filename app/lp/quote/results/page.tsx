@@ -59,7 +59,7 @@ const FAMILY_CARD = { title: 'Family-owned since 2016', body: 'Owned and run by 
 // New-system results: warranty (Valerie Saffel, 2026-10-22) + financing (approved disclaimer).
 const NEW_SYSTEM_CARDS = [
   FAMILY_CARD,
-  { title: '10-year labor warranty', body: 'Viking offers a 10-year labor warranty, so the work is covered long after the install.' },
+  { title: '10-year labor warranty', body: 'We offer a 10-year labor warranty, so the work is covered long after the install.' },
   { title: 'Financing on approved credit', body: 'Spread the cost of a new system over time through our financing partner, Synchrony.' },
 ];
 
@@ -226,7 +226,7 @@ export default async function QuoteResults({
                 <div className="grid overflow-hidden rounded-2xl border-2 border-[#E1243B] bg-white md:grid-cols-2">
                   <img src="/lp/quote/crane-lift-install.jpg" alt={`Viking crew installing a new AC system`} className="h-full min-h-64 w-full object-cover" />
                   <div className="p-8 sm:p-10">
-                    <p className="text-sm font-extrabold text-[#EB2127]">TYPICAL SIZE FOR HOMES YOUR SIZE</p>
+                    <p className="text-sm font-extrabold text-[#EB2127]">TYPICAL SYSTEM FOR A HOME YOUR SIZE</p>
                     <h3 className="text-4xl font-black mb-1">{tier.tons}-ton {system ? sentenceCase(system) : 'system'}</h3>
                     <p className="mb-6">Sized for homes up to {tier.maxSqft.toLocaleString('en-US')} sq ft</p>
                     <div className="rounded-2xl bg-[#021735] text-white p-6 mb-6">
@@ -260,7 +260,7 @@ export default async function QuoteResults({
                 <p className="mb-6">
                   {isNew
                     ? 'Call us and a Viking specialist will go over the right options for your home.'
-                    : 'If it can’t wait, call us any time.'}
+                    : 'If it can’t wait, call us now.'}
                 </p>
                 <a href={`tel:${siteConfig.phoneRaw}`} className="inline-flex items-center gap-2 rounded-full bg-[#E1243B] px-8 h-14 text-lg font-black text-white">
                   <PhoneIcon /> Call Now · {siteConfig.phone}

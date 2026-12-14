@@ -120,7 +120,7 @@ Existing design from `lp-typeform-quote`; changes in this build are marked **cha
 | Stat band (new system) | 500+ Google reviews (**changed** from 480+) · 24/7 Emergency service · 2016 Family-owned since · 10-yr Labor warranty | [S1] / [S1] / [S1] / [S8] |
 | Stat band, 4th stat on repair / maintenance / commercial — **changed** | 29+ Cities served | "29+ Cities Served" on /contact-us/ [S1] |
 | Card (all paths) — **changed** | Family-owned since 2016 — Owned and run by Nikki and Kelly Bridge, right here in the Valley. | 2016 [S1]; owners [S5] (Nikki Bridge and Kelly Dean Bridge are the LLC members on the ROC record) |
-| Card (new system only) — **changed** | 10-year labor warranty — Viking offers a 10-year labor warranty, so the work is covered long after the install. | [S8] |
+| Card (new system only) — **changed** | 10-year labor warranty — We offer a 10-year labor warranty, so the work is covered long after the install. | [S8] |
 | Card (new system only) | Financing on approved credit — Spread the cost of a new system over time through our financing partner, Synchrony. | [S3] |
 | Card (repair / maintenance / commercial) — **changed** | 24/7 emergency service — AC out at night or on a weekend? Call us any time. | /about-us/ "24/7 emergency service" [S1] |
 | Card (repair / maintenance / commercial) — **changed** | 29+ cities served — We serve 29+ cities across the Valley from our Chandler office. | /contact-us/ "29+ Cities Served" [S1]; Chandler address [S5] |
@@ -130,13 +130,13 @@ Existing design from `lp-typeform-quote`; changes in this build are marked **cha
 | Contact card — **changed** | Viking Heating and Air Conditioning · 3225 N Arizona Ave, Suite C-12, Chandler, AZ 85225 · 24/7 emergency service · AZ ROC #316534 | [S5]; [S1] |
 | Estimate eyebrow | YOUR NEW SYSTEM ESTIMATE (new system only) | existing |
 | Estimate H2 | Your new {system type} / For a home your size (**changed**: keeps "AC" capitalized; was "gas furnace and ac") | existing |
-| Estimate card — **changed** | TYPICAL SIZE FOR HOMES YOUR SIZE · {2–5}-ton {system} · Sized for homes up to {N} sq ft · About / ${monthly} a month / on approved credit through Synchrony (reads "About $126 a month on approved credit through Synchrony") | [S2], [S3] |
+| Estimate card — **changed** | TYPICAL SYSTEM FOR A HOME YOUR SIZE · {2–5}-ton {system} · Sized for homes up to {N} sq ft · About / ${monthly} a month / on approved credit through Synchrony (reads "About $126 a month on approved credit through Synchrony") | [S2], [S3] |
 | Estimate bullets — **changed** | Installed by our certified technicians · 10-year labor warranty · We confirm the right size before you commit | /install/ "Our certified technicians install your new HVAC system" [S1] · [S8] · /install/ Manual J + "Free written estimate before any commitment." and /residential/hvac-installation/ "Manual J load calculation as part of every installation quote" [S1] |
 | Estimate button | Call Now · (480) 689-5167 | [S5] |
 | Disclaimer (verbatim) | Approximate monthly payments shown for illustration, on approved credit through our financing partner (Synchrony). Your actual payment depends on the system you choose, loan term, and credit approval. | [S3] |
 | Overlay (price paths only) — **changed** | YOUR ESTIMATE IS READY · Talk to a Viking specialist now · We’ll confirm the right size for your home and go over your options. · Call Now · (480) 689-5167 · See my estimate first | body from the Typeform ending "…to confirm the right size for your home and go over your options." [S4] |
 | No-price card (new system, over 2,500 / not sure) — **changed** | Let’s size your system together · Call us and a Viking specialist will go over the right options for your home. | existing heading; body follows [S4] wording |
-| No-price card (repair / maintenance / commercial) — **changed** | We’ve got your request · If it can’t wait, call us any time. | [S4] + [NEW] |
+| No-price card (repair / maintenance / commercial) — **changed** | We’ve got your request · If it can’t wait, call us now. | [S4] + [NEW] |
 
 ## Lead email (internal)
 
