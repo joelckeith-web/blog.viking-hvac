@@ -4,28 +4,77 @@ import { siteConfig } from '@/lib/site-config';
 import { QuoteResultsReveal } from '@/components/landing/QuoteResultsReveal';
 import { QuoteHeader } from '@/components/landing/quote/QuoteHeader';
 import { ResultsViewTracker } from '@/components/landing/quote/ResultsViewTracker';
-import { REVIEWS as GOOGLE_REVIEWS } from '@/components/landing/ads/reviews';
 import { FINANCING_DISCLAIMER, categoryLabel } from '@/lib/quote-tiers';
 import { NEEDS, priceTier, type Need } from '@/lib/quote-quiz';
 
-export const metadata: Metadata = {
-  title: 'Your New System Estimate | Viking HVAC',
-  robots: { index: false, follow: false },
-};
+type ResultsSearch = { need?: string; category?: string; size?: string };
+
+function readNeed(needParam: string | undefined): Need {
+  // Links without ?need= (older funnel) are new-system results.
+  return NEEDS.includes(needParam as Need) ? (needParam as Need) : 'new';
+}
+
+export async function generateMetadata({ searchParams }: { searchParams: Promise<ResultsSearch> }): Promise<Metadata> {
+  const { need, size } = await searchParams;
+  const priced = !!priceTier(readNeed(need), size);
+  return {
+    // The root layout's title template is skipped: absolute titles only.
+    title: { absolute: priced ? 'Your New System Estimate | Viking HVAC' : 'Thanks, we’ve got your request | Viking HVAC' },
+    robots: { index: false, follow: false },
+  };
+}
 
 const poppins = Poppins({ subsets: ['latin'], weight: ['400', '600', '700', '800', '900'] });
 
 // Google review count: the live viking-hvac.com Trustindex widget showed
-// "Based on 510 reviews" (rating 4.9) on 2026-12-14.
+// "Based on 510 reviews" on 2026-12-14; its JSON-LD aggregateRating is 4.9.
 const REVIEW_COUNT = '500+';
 
-// Real Google reviews, word for word (components/landing/ads/reviews.ts).
-const REVIEWS = [GOOGLE_REVIEWS.latasha, GOOGLE_REVIEWS.paulR, GOOGLE_REVIEWS.abigail];
+// Real Google reviews, word for word, as rendered in the Trustindex widget on
+// viking-hvac.com/about-us/ (captured 2026-12-14 14:35 ET). Latasha's review is
+// quoted to the end of its third sentence (whole sentences only).
+const REVIEWS = [
+  {
+    name: 'Latasha S.',
+    month: 'Dec 2026',
+    quote:
+      'Scott from Viking was absolutely wonderful! His extensive knowledge, professionalism, and genuine willingness to help made for an exceptional customer service experience. He was friendly, attentive, and took the time to ensure all of my questions were answered.',
+  },
+  {
+    name: 'T.J. A.',
+    month: 'Dec 2026',
+    quote:
+      'Scott is professional, courteous service and great communication from home office. I would happily suggest their services for all heating and A/C needs.',
+  },
+  {
+    name: 'Davina',
+    month: 'Dec 2026',
+    quote:
+      'Thank you for sending Scott!! We had our routine maintenance follow-up and he was amazing! He genuinely cares about his customers and is very knowledgeable! Thank you again',
+  },
+];
 
-const PROMISES = [
-  { title: 'Family-owned since 2016', body: 'Owned and run by Nikki and Kelly Bridge, right here in the Valley. You talk to real people, not a call center.' },
-  { title: '10-year labor warranty', body: 'Every new system we install comes with a 10-year labor warranty, so the work is covered long after the install.' },
+const FAMILY_CARD = { title: 'Family-owned since 2016', body: 'Owned and run by Nikki and Kelly Bridge, right here in the Valley.' };
+
+// New-system results: warranty (Valerie Saffel, 2026-10-22) + financing (approved disclaimer).
+const NEW_SYSTEM_CARDS = [
+  FAMILY_CARD,
+  { title: '10-year labor warranty', body: 'Comes with a 10-year labor warranty, so the work is covered long after the install.' },
   { title: 'Financing on approved credit', body: 'Spread the cost of a new system over time through our financing partner, Synchrony.' },
+];
+
+// Repair, maintenance and commercial results (viking-hvac.com /about-us/ and /contact-us/).
+const SERVICE_CARDS = [
+  FAMILY_CARD,
+  { title: '24/7 emergency service', body: 'Emergency service is available 24/7.' },
+  { title: '29+ cities served', body: 'From our shop in Chandler to 29+ cities across the Valley.' },
+];
+
+const CHIPS = [
+  'Champion Authorized Dealer',
+  'Mitsubishi Diamond Contractor & Trane Dealer',
+  'Day & Night Dealer',
+  siteConfig.license,
 ];
 
 function PhoneIcon() {
@@ -44,14 +93,15 @@ function sentenceCase(label: string): string {
 export default async function QuoteResults({
   searchParams,
 }: {
-  searchParams: Promise<{ need?: string; category?: string; size?: string }>;
+  searchParams: Promise<ResultsSearch>;
 }) {
   const { need: needParam, category, size } = await searchParams;
-  // Links without ?need= (older funnel) are new-system results.
-  const need: Need = NEEDS.includes(needParam as Need) ? (needParam as Need) : 'new';
+  const need = readNeed(needParam);
   const tier = priceTier(need, size);
   const system = categoryLabel(category);
   const isNew = need === 'new';
+  const cards = isNew ? NEW_SYSTEM_CARDS : SERVICE_CARDS;
+  const thanks = 'Thanks, we’ve got your info and will be in touch soon. Want to talk now? Give us a call.';
 
   return (
     <div className={`${poppins.className} flex-1 bg-white text-[#152350]`}>
@@ -70,7 +120,7 @@ export default async function QuoteResults({
           <p className="max-w-2xl text-lg text-white/85 leading-relaxed mb-8">
             {tier
               ? 'Thanks, we’ve got your info. A Viking specialist will call you shortly, and your estimate is just below.'
-              : 'Thanks, we’ve got your info. A Viking specialist will call you shortly. Want to talk now? Give us a call.'}
+              : thanks}
           </p>
           {!tier && (
             <a
@@ -82,7 +132,7 @@ export default async function QuoteResults({
             </a>
           )}
           <div className="flex flex-wrap gap-2 mb-8">
-            {['Champion Authorized Dealer', 'Mitsubishi Diamond Contractor', siteConfig.license].map((chip) => (
+            {CHIPS.map((chip) => (
               <span key={chip} className="rounded-full bg-white text-[#152350] text-sm font-semibold px-4 py-2 shadow-[0_4px_12px_rgba(0,0,0,0.3)]">
                 {chip}
               </span>
@@ -109,7 +159,7 @@ export default async function QuoteResults({
       {/* Why Viking */}
       <section className="bg-[#F7F8FA] px-4 sm:px-6 py-16">
         <div className="max-w-6xl mx-auto grid gap-5 md:grid-cols-3">
-          {PROMISES.map((p) => (
+          {cards.map((p) => (
             <div key={p.title} className="rounded-2xl border border-[#DDE1E7] bg-white p-8">
               <span className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[#FDE3E5]">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#E1243B" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -126,7 +176,9 @@ export default async function QuoteResults({
       {/* Reviews */}
       <section className="px-4 sm:px-6 py-16">
         <div className="max-w-6xl mx-auto">
-          <h2 className="text-center text-3xl sm:text-4xl font-black mb-2">What Valley homeowners say</h2>
+          <h2 className="text-center text-3xl sm:text-4xl font-black mb-2">
+            {need === 'commercial' ? 'What our customers say' : 'What Valley homeowners say'}
+          </h2>
           <p className="text-center mb-10">
             <span className="text-[#F6B400] tracking-widest" aria-hidden="true">★★★★★</span>{' '}
             <b>4.9 stars · {REVIEW_COUNT} Google reviews</b>
@@ -153,7 +205,7 @@ export default async function QuoteResults({
         <div className="max-w-6xl mx-auto mt-6 rounded-2xl bg-[#021735] text-white p-6 sm:p-8 flex flex-wrap items-center justify-between gap-4">
           <div>
             <p className="font-black text-xl">{siteConfig.companyName}</p>
-            <p className="text-white/80 text-sm">3225 N Arizona Ave, Suite C-12, Chandler, AZ 85225 · Open 24/7 · {siteConfig.license}</p>
+            <p className="text-white/80 text-sm">3225 N Arizona Ave, Suite C-12, Chandler, AZ 85225 · 24/7 emergency service · {siteConfig.license}</p>
           </div>
           <a href={`tel:${siteConfig.phoneRaw}`} className="inline-flex items-center gap-2 rounded-full bg-white text-[#021735] px-6 h-12 font-black shadow-[0_10px_26px_rgba(0,0,0,0.35)]">
             <PhoneIcon /> {siteConfig.phone}
@@ -178,14 +230,15 @@ export default async function QuoteResults({
                     <h3 className="text-4xl font-black mb-1">{tier.tons}-ton {system ? sentenceCase(system) : 'system'}</h3>
                     <p className="mb-6">Sized for homes up to {tier.maxSqft.toLocaleString('en-US')} sq ft</p>
                     <div className="rounded-2xl bg-[#021735] text-white p-6 mb-6">
+                      <p className="text-base font-bold leading-none mb-2">About</p>
                       <div className="text-5xl font-black leading-none">
                         ${tier.monthly}
-                        <span className="text-xl font-bold">/month</span>
+                        <span className="text-xl font-bold"> a month</span>
                       </div>
-                      <p className="mt-2 text-sm text-white/85">about, on approved credit through Synchrony</p>
+                      <p className="mt-2 text-sm text-white/85">on approved credit through Synchrony</p>
                     </div>
                     <ul className="space-y-2 text-[15px] mb-6">
-                      {['Installed by the Viking crew', '10-year labor warranty on new systems', 'We confirm the right size before anything is ordered'].map((li) => (
+                      {['Installed by our certified technicians', '10-year labor warranty', 'We confirm the right size before anything is ordered'].map((li) => (
                         <li key={li} className="flex gap-3">
                           <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#FDE3E5] text-[#E1243B] text-sm font-black" aria-hidden="true">✓</span>
                           {li}
@@ -206,8 +259,8 @@ export default async function QuoteResults({
                 </h2>
                 <p className="mb-6">
                   {isNew
-                    ? 'Call us and a Viking specialist will put together the right options for your home.'
-                    : 'A Viking specialist will call you shortly. Want to talk now? Give us a call.'}
+                    ? 'Call us and a Viking specialist will go over the right options for your home.'
+                    : thanks}
                 </p>
                 <a href={`tel:${siteConfig.phoneRaw}`} className="inline-flex items-center gap-2 rounded-full bg-[#E1243B] px-8 h-14 text-lg font-black text-white">
                   <PhoneIcon /> Call Now · {siteConfig.phone}

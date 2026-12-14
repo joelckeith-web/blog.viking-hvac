@@ -84,8 +84,9 @@ export async function POST(request: NextRequest) {
   const test = !isProd || body.test === true;
 
   // Honeypot: bots fill the hidden field. Answer as if it worked, send nothing.
+  // accepted:false tells our own page to skip lead tracking.
   if (str(body.website, 200)) {
-    return NextResponse.json({ ok: true, leadId, test });
+    return NextResponse.json({ ok: true, accepted: false, leadId, test });
   }
 
   const need = str(body.need, 20) as Need;
@@ -171,7 +172,7 @@ export async function POST(request: NextRequest) {
     if (test) {
       // Local runs without SMTP: log instead of sending.
       console.log(`[quote-lead] TEST lead (no SMTP configured), would send to ${to.join(', ')}\n${subject}\n${text}`);
-      return NextResponse.json({ ok: true, leadId, test, emailed: false });
+      return NextResponse.json({ ok: true, accepted: true, leadId, test, emailed: false });
     }
     console.error('[quote-lead] SMTP_USER or SMTP_PASS is not set');
     return fail('We could not send your request. Please call us.', 500);
@@ -195,5 +196,5 @@ export async function POST(request: NextRequest) {
     return fail('We could not send your request. Please call us.', 500);
   }
 
-  return NextResponse.json({ ok: true, leadId, test, emailed: true });
+  return NextResponse.json({ ok: true, accepted: true, leadId, test, emailed: true });
 }

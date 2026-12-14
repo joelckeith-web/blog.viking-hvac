@@ -21,15 +21,15 @@ export const NEED_CHOICES: Choice<Need>[] = [
   { id: 'new', label: 'New system or replacement', hint: 'See an estimated monthly payment' },
   { id: 'repair', label: 'Repair', hint: 'Something isn’t working right' },
   { id: 'maintenance', label: 'Maintenance or tune-up' },
-  { id: 'commercial', label: 'Commercial property', hint: 'Any service for a business' },
+  { id: 'commercial', label: 'Commercial property', hint: 'Service for your business' },
 ];
 
 export const SYSTEM_QUESTION = 'How do you heat and cool your home?';
 export const SYSTEM_CHOICES: Choice<SystemId>[] = [
-  { id: 'heat-pump-system', label: SYSTEM_CATEGORIES['heat-pump-system'].label, hint: 'Split system: one unit outside, one inside' },
-  { id: 'gas-furnace-ac', label: SYSTEM_CATEGORIES['gas-furnace-ac'].label, hint: 'Furnace inside, AC unit outside' },
-  { id: 'gas-package', label: SYSTEM_CATEGORIES['gas-package'].label, hint: 'One all-in-one unit with gas heat' },
-  { id: 'heat-pump-package', label: SYSTEM_CATEGORIES['heat-pump-package'].label, hint: 'One all-in-one electric unit' },
+  { id: 'heat-pump-system', label: SYSTEM_CATEGORIES['heat-pump-system'].label },
+  { id: 'gas-furnace-ac', label: SYSTEM_CATEGORIES['gas-furnace-ac'].label },
+  { id: 'gas-package', label: SYSTEM_CATEGORIES['gas-package'].label },
+  { id: 'heat-pump-package', label: SYSTEM_CATEGORIES['heat-pump-package'].label },
   { id: 'not-sure', label: 'Not sure' },
 ];
 
@@ -60,7 +60,7 @@ export const SUBMIT_OTHER = 'Send my request';
  * of viking-hvac.com/terms-and-conditions/ (checked 2026-12-14).
  */
 export function consentText(buttonLabel: string): string {
-  return `By tapping “${buttonLabel}”, you agree that Viking Heating and Air Conditioning may call and text you at the number you entered about your request, including with automated technology. Consent is not a condition of purchase. Message frequency varies. Message and data rates may apply. Reply STOP to unsubscribe or HELP for help.`;
+  return `By tapping “${buttonLabel}”, you agree that Viking Heating and Air Conditioning may call and text you at the number you entered about your request, including with automated technology. Consent to calls and texts is not a condition of purchase. Message frequency varies. Message and data rates may apply. Reply STOP to unsubscribe or HELP for help.`;
 }
 
 export const TERMS_URL = 'https://viking-hvac.com/terms-and-conditions/';

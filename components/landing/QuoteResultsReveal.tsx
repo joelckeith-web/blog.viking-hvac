@@ -52,7 +52,7 @@ export function QuoteResultsReveal({ phone, phoneRaw, children, withOverlay = tr
               Talk to a Viking specialist now
             </h2>
             <p className="text-base leading-relaxed mb-7">
-              We&apos;ll confirm the right size for your home, walk you through your options and answer any questions.
+              We&apos;ll confirm the right size for your home and go over your options.
             </p>
             <a
               href={`tel:${phoneRaw}`}

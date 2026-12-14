@@ -274,7 +274,7 @@ export function QuoteQuiz() {
           test,
         }),
       });
-      const data = (await res.json().catch(() => null)) as { ok?: boolean; leadId?: string; test?: boolean; error?: string } | null;
+      const data = (await res.json().catch(() => null)) as { ok?: boolean; accepted?: boolean; leadId?: string; test?: boolean; error?: string } | null;
       if (!res.ok || !data?.ok || !data.leadId) {
         setSubmitError(data?.error || 'Something went wrong. Please try again or call us.');
         setSubmitting(false);
@@ -282,7 +282,9 @@ export function QuoteQuiz() {
       }
 
       const tier = priceTier(answers.need, answers.size);
-      push({
+      // accepted:false = the server dropped it as spam; no lead events for it.
+      const tracked = data.accepted !== false;
+      if (tracked) push({
         event: 'quiz_submit',
         lead_id: data.leadId,
         quiz_need: answers.need,
@@ -291,7 +293,7 @@ export function QuoteQuiz() {
         quiz_price_shown: !!tier,
         test_lead: !!data.test,
       });
-      if (typeof window.fbq === 'function') {
+      if (tracked && typeof window.fbq === 'function') {
         // Test leads (previews, ?test=1) use a custom event so they never count
         // as a Lead in Viking's ad results. eventID = lead id for CAPI dedupe.
         if (data.test) {
